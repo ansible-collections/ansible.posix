@@ -436,6 +436,8 @@ def parsekey(module, raw_key, rank=None):
         'sk-ssh-ed25519-cert-v01@openssh.com',
         'ssh-ed25519',
         'ssh-ed25519-cert-v01@openssh.com',
+        'ssh-mldsa44-ed25519',
+        'ssh-mldsa44-ed25519-cert',
         'ssh-mldsa44-ed25519@openssh.com',
         'ssh-mldsa44-ed25519-cert-v01@openssh.com',
         'ssh-dss',
