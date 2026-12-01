@@ -1,0 +1,184 @@
+---
+# -------------------------------------------------------------
+# basic ssh-mldsa44-ed25519 key
+
+- name: Add basic ssh-mldsa44-ed25519 key
+  ansible.posix.authorized_key:
+    user: root
+    key: "{{ mldsa_key_basic }}"
+    state: present
+    path: "{{ output_dir | expanduser }}/authorized_keys"
+  register: result
+
+- name: Assert that the key was added
+  ansible.builtin.assert:
+    that:
+      - result.changed == True
+      - result.key == mldsa_key_basic
+      - result.key_options == None
+
+- name: Re-add basic ssh-mldsa44-ed25519 key
+  ansible.posix.authorized_key:
+    user: root
+    key: "{{ mldsa_key_basic }}"
+    state: present
+    path: "{{ output_dir | expanduser }}/authorized_keys"
+  register: result
+
+- name: Assert that nothing changed
+  ansible.builtin.assert:
+    that:
+      - result.changed == False
+
+# -------------------------------------------------------------
+# ssh-mldsa44-ed25519 certificate
+
+- name: Add ssh-mldsa44-ed25519 certificate
+  ansible.posix.authorized_key:
+    user: root
+    key: "{{ mldsa_key_cert }}"
+    state: present
+    path: "{{ output_dir | expanduser }}/authorized_keys"
+  register: result
+
+- name: Assert that the key was added
+  ansible.builtin.assert:
+    that:
+      - result.changed == True
+      - result.key == mldsa_key_cert
+      - result.key_options == None
+
+- name: Re-add ssh-mldsa44-ed25519 certificate
+  ansible.posix.authorized_key:
+    user: root
+    key: "{{ mldsa_key_cert }}"
+    state: present
+    path: "{{ output_dir | expanduser }}/authorized_keys"
+  register: result
+
+- name: Assert that nothing changed
+  ansible.builtin.assert:
+    that:
+      - result.changed == False
+
+# -------------------------------------------------------------
+# ssh-mldsa44-ed25519 key with a leading command
+
+- name: Add ssh-mldsa44-ed25519 key with a leading command
+  ansible.posix.authorized_key:
+    user: root
+    key: "{{ mldsa_key_command }}"
+    state: present
+    path: "{{ output_dir | expanduser }}/authorized_keys"
+  register: result
+
+- name: Assert that the key was added
+  ansible.builtin.assert:
+    that:
+      - result.changed == True
+      - result.key == mldsa_key_command
+      - result.key_options == None
+
+- name: Re-add ssh-mldsa44-ed25519 key with a leading command
+  ansible.posix.authorized_key:
+    user: root
+    key: "{{ mldsa_key_command }}"
+    state: present
+    path: "{{ output_dir | expanduser }}/authorized_keys"
+  register: result
+
+- name: Assert that nothing changed
+  ansible.builtin.assert:
+    that:
+      - result.changed == False
+
+# -------------------------------------------------------------
+# removal
+
+- name: Remove the basic ssh-mldsa44-ed25519 key
+  ansible.posix.authorized_key:
+    user: root
+    key: "{{ mldsa_key_basic }}"
+    state: absent
+    path: "{{ output_dir | expanduser }}/authorized_keys"
+  register: result
+
+- name: Assert that the key was removed
+  ansible.builtin.assert:
+    that:
+      - result.changed == True
+
+- name: Re-remove the basic ssh-mldsa44-ed25519 key
+  ansible.posix.authorized_key:
+    user: root
+    key: "{{ mldsa_key_basic }}"
+    state: absent
+    path: "{{ output_dir | expanduser }}/authorized_keys"
+  register: result
+
+- name: Assert that nothing changed
+  ansible.builtin.assert:
+    that:
+      - result.changed == False
+
+# -------------------------------------------------------------
+# ssh-mldsa44-ed25519-cert certificate
+
+- name: Add ssh-mldsa44-ed25519-cert certificate
+  ansible.posix.authorized_key:
+    user: root
+    key: "{{ mldsa_key_cert_std }}"
+    state: present
+    path: "{{ output_dir | expanduser }}/authorized_keys"
+  register: result
+
+- name: Assert that the key was added
+  ansible.builtin.assert:
+    that:
+      - result.changed == True
+      - result.key == mldsa_key_cert_std
+      - result.key_options == None
+
+- name: Re-add ssh-mldsa44-ed25519-cert certificate
+  ansible.posix.authorized_key:
+    user: root
+    key: "{{ mldsa_key_cert_std }}"
+    state: present
+    path: "{{ output_dir | expanduser }}/authorized_keys"
+  register: result
+
+- name: Assert that nothing changed
+  ansible.builtin.assert:
+    that:
+      - result.changed == False
+
+# -------------------------------------------------------------
+# the pre-10.6 ssh-mldsa44-ed25519@openssh.com name
+
+- name: Add the pre-10.6 ssh-mldsa44-ed25519@openssh.com name
+  ansible.posix.authorized_key:
+    user: root
+    key: "{{ mldsa_key_basic_openssh }}"
+    state: present
+    path: "{{ output_dir | expanduser }}/authorized_keys"
+  register: result
+
+- name: Assert that the key was added
+  ansible.builtin.assert:
+    that:
+      - result.changed == True
+      - result.key == mldsa_key_basic_openssh
+      - result.key_options == None
+
+- name: Re-add the pre-10.6 ssh-mldsa44-ed25519@openssh.com name
+  ansible.posix.authorized_key:
+    user: root
+    key: "{{ mldsa_key_basic_openssh }}"
+    state: present
+    path: "{{ output_dir | expanduser }}/authorized_keys"
+  register: result
+
+- name: Assert that nothing changed
+  ansible.builtin.assert:
+    that:
+      - result.changed == False
