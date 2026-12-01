@@ -7,6 +7,9 @@ dss_key_command_single_option: no-port-forwarding,command="/bin/true" ssh-dss DA
 dss_key_command_multiple_options: no-port-forwarding,idle-timeout=5m,command="/bin/true" ssh-dss DATA_COMMAND_MULTIPLE_OPTIONS root@testing
 dss_key_trailing: ssh-dss DATA_TRAILING root@testing foo bar baz
 rsa_key_basic: ssh-rsa DATA_BASIC root@testing
+mldsa_key_basic: ssh-mldsa44-ed25519@openssh.com DATA_BASIC root@testing
+mldsa_key_cert: ssh-mldsa44-ed25519-cert-v01@openssh.com DATA_CERT root@testing
+mldsa_key_command: command="/bin/true" ssh-mldsa44-ed25519@openssh.com DATA_COMMAND root@testing
 
 multiple_key_base: |
   ssh-rsa DATA_BASIC 1@testing

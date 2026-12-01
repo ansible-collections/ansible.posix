@@ -26,6 +26,9 @@
 - name: Test for ssh-dss key handling
   ansible.builtin.import_tasks: ssh_dss.yml
 
+- name: Test for ssh-mldsa44-ed25519 key handling
+  ansible.builtin.import_tasks: mldsa.yml
+
 - name: Test for check mode
   ansible.builtin.import_tasks: check_mode.yml
 
