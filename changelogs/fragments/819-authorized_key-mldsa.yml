@@ -1,0 +1,8 @@
+---
+bugfixes:
+  - authorized_key - accept the OpenSSH 10 post-quantum key types
+    ``ssh-mldsa44-ed25519@openssh.com`` and
+    ``ssh-mldsa44-ed25519-cert-v01@openssh.com``, which were rejected with
+    ``invalid key specified`` because ``parsekey()`` validates the type against
+    an allowlist that did not include them
+    (https://github.com/ansible-collections/ansible.posix/pull/819).
