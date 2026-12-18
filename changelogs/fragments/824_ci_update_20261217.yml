@@ -1,0 +1,4 @@
+---
+trivial:
+  - CI - Replace Fedora 44 with 45 for ansible-core devel.
+...
