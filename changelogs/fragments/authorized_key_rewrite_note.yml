@@ -1,0 +1,3 @@
+---
+trivial:
+  - authorized_key - document that every change rewrites the whole file, reducing duplicate keys and identical comment or blank lines to one entry and possibly reordering lines (https://github.com/ansible-collections/ansible.posix/issues/383).

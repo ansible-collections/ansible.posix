@@ -81,6 +81,13 @@ options:
       - Follow path symlink instead of replacing it.
     type: bool
     default: false
+notes:
+  - Whenever the module changes the file, it writes the whole file back from its parsed entries, whatever O(state) and O(exclusive) are set to.
+    Lines with the same key type and key data become one entry, and the last such line wins, with its comment and options.
+    Identical comment lines and identical blank lines are also reduced to one.
+    Entries keep the position of their last occurrence, so other lines can move.
+  - To add or remove one key without changing any other line, for example in a file that holds the same key twice
+    with different options, use a line-based edit instead.
 author: Ansible Core Team
 '''
 
