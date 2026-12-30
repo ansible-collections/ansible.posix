@@ -1,0 +1,3 @@
+---
+bugfixes:
+    - sysctl - keep the last value of other settings that are in the file more than once, and not the first one.

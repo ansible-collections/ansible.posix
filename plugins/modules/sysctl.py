@@ -380,9 +380,7 @@ class SysctlModule(object):
                 self.fixed_lines.append(line)
                 continue
             tmpline = line.strip()
-            k, v = tmpline.split('=', 1)
-            k = k.strip()
-            v = v.strip()
+            k = tmpline.split('=', 1)[0].strip()
             if k not in checked:
                 checked.append(k)
                 if k == self.args['name']:
@@ -390,7 +388,8 @@ class SysctlModule(object):
                         new_line = "%s=%s\n" % (k, self.args['value'])
                         self.fixed_lines.append(new_line)
                 else:
-                    new_line = "%s=%s\n" % (k, v)
+                    # sysctl uses the last value of a duplicate setting
+                    new_line = "%s=%s\n" % (k, self.file_values[k])
                     self.fixed_lines.append(new_line)
 
         if self.args['name'] not in checked and self.args['state'] == "present":
