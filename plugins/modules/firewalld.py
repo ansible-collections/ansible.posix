@@ -539,8 +539,11 @@ class PortTransaction(FirewallTransaction):
 
     def change_permanent_ranges(self, change, port, protocol):
         """
-        Merge a port into the zone's permanent ranges (coalescePortRange) or split it out of them (breakPortRange),
-        as firewalld does for the running configuration
+        Add or remove a port in the zone's permanent port ranges, as firewalld does for the running configuration
+
+        :change:    function, coalescePortRange to merge the port in or breakPortRange to split it out
+        :port:      str, port or port range
+        :protocol:  str, protocol of the port
         """
         fw_zone, fw_settings = self.get_fw_zone_settings()
         open_ports = fw_settings.getPorts()
