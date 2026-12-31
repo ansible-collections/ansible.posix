@@ -272,6 +272,13 @@ except ImportError:
     # duplicate that here
     pass
 
+try:
+    from firewall.functions import breakPortRange, check_port, coalescePortRange, portInPortRange, portStr
+    HAS_PORT_RANGES = True
+except ImportError:
+    # firewalld before 0.9 does not merge or split port ranges
+    HAS_PORT_RANGES = False
+
 
 class IcmpBlockTransaction(FirewallTransaction):
     """
@@ -525,20 +532,56 @@ class PortTransaction(FirewallTransaction):
             module, action_args=action_args, desired_state=desired_state, zone=zone, permanent=permanent, immediate=immediate
         )
 
+    @staticmethod
+    def use_port_ranges(port):
+        # An invalid port is left for firewalld to reject
+        return HAS_PORT_RANGES and check_port(port)
+
+    def change_permanent_ranges(self, change, port, protocol):
+        """
+        Add or remove a port in the zone's permanent port ranges, as firewalld does for the running configuration
+
+        :change:    function, coalescePortRange to merge the port in or breakPortRange to split it out
+        :port:      str, port or port range
+        :protocol:  str, protocol of the port
+        """
+        fw_zone, fw_settings = self.get_fw_zone_settings()
+        open_ports = fw_settings.getPorts()
+        same_protocol = [open_port for open_port, open_protocol in open_ports if open_protocol == protocol]
+        added, removed = change(port, same_protocol)
+        removed = [portStr(port_range, '-') for port_range in removed]
+
+        new_ports = []
+        for open_port, open_protocol in open_ports:
+            if open_protocol != protocol or portStr(open_port, '-') not in removed:
+                new_ports.append((open_port, open_protocol))
+        for port_range in added:
+            new_ports.append((portStr(port_range, '-'), protocol))
+
+        fw_settings.setPorts(new_ports)
+        self.update_fw_settings(fw_zone, fw_settings)
+
     def get_enabled_immediate(self, port, protocol, timeout):
         if self.fw_offline:
-            dummy, fw_settings = self.get_fw_zone_settings()
-            return fw_settings.queryPort(port=port, protocol=protocol)
+            return self.get_enabled_permanent(port, protocol, timeout)
         return self.fw.queryPort(zone=self.zone, port=port, protocol=protocol)
 
     def get_enabled_permanent(self, port, protocol, timeout):
         dummy, fw_settings = self.get_fw_zone_settings()
+        if self.use_port_ranges(port):
+            for open_port, open_protocol in fw_settings.getPorts():
+                if open_protocol == protocol and portInPortRange(port, open_port):
+                    return True
+            return False
         return fw_settings.queryPort(port=port, protocol=protocol)
 
     def set_enabled_immediate(self, port, protocol, timeout):
         self.fw.addPort(self.zone, port, protocol, timeout)
 
     def set_enabled_permanent(self, port, protocol, timeout):
+        if self.use_port_ranges(port):
+            self.change_permanent_ranges(coalescePortRange, port, protocol)
+            return
         fw_zone, fw_settings = self.get_fw_zone_settings()
         fw_settings.addPort(port, protocol)
         self.update_fw_settings(fw_zone, fw_settings)
@@ -547,6 +590,9 @@ class PortTransaction(FirewallTransaction):
         self.fw.removePort(self.zone, port, protocol)
 
     def set_disabled_permanent(self, port, protocol, timeout):
+        if self.use_port_ranges(port):
+            self.change_permanent_ranges(breakPortRange, port, protocol)
+            return
         fw_zone, fw_settings = self.get_fw_zone_settings()
         fw_settings.removePort(port, protocol)
         self.update_fw_settings(fw_zone, fw_settings)
