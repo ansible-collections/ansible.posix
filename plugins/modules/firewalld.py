@@ -543,11 +543,19 @@ class PortTransaction(FirewallTransaction):
         as firewalld does for the running configuration
         """
         fw_zone, fw_settings = self.get_fw_zone_settings()
-        ports = fw_settings.getPorts()
-        added, removed = change(port, [opened for opened, proto in ports if proto == protocol])
-        removed = [portStr(item, '-') for item in removed]
-        kept = [(opened, proto) for opened, proto in ports if proto != protocol or portStr(opened, '-') not in removed]
-        fw_settings.setPorts(kept + [(portStr(item, '-'), protocol) for item in added])
+        open_ports = fw_settings.getPorts()
+        same_protocol = [open_port for open_port, open_protocol in open_ports if open_protocol == protocol]
+        added, removed = change(port, same_protocol)
+        removed = [portStr(port_range, '-') for port_range in removed]
+
+        new_ports = []
+        for open_port, open_protocol in open_ports:
+            if open_protocol != protocol or portStr(open_port, '-') not in removed:
+                new_ports.append((open_port, open_protocol))
+        for port_range in added:
+            new_ports.append((portStr(port_range, '-'), protocol))
+
+        fw_settings.setPorts(new_ports)
         self.update_fw_settings(fw_zone, fw_settings)
 
     def get_enabled_immediate(self, port, protocol, timeout):
@@ -558,7 +566,10 @@ class PortTransaction(FirewallTransaction):
     def get_enabled_permanent(self, port, protocol, timeout):
         dummy, fw_settings = self.get_fw_zone_settings()
         if self.use_port_ranges(port):
-            return any(proto == protocol and portInPortRange(port, opened) for opened, proto in fw_settings.getPorts())
+            for open_port, open_protocol in fw_settings.getPorts():
+                if open_protocol == protocol and portInPortRange(port, open_port):
+                    return True
+            return False
         return fw_settings.queryPort(port=port, protocol=protocol)
 
     def set_enabled_immediate(self, port, protocol, timeout):
