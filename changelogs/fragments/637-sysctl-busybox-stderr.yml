@@ -1,0 +1,4 @@
+bugfixes:
+  - sysctl - detect BusyBox ``sysctl`` stderr errors (such as unknown keys and
+    key write failures) when ``sysctl -p`` exits with status 0 on Alpine Linux
+    (https://github.com/ansible-collections/ansible.posix/issues/637).

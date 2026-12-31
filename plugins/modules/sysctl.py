@@ -263,11 +263,17 @@ class SysctlModule(object):
 
     def _stderr_failed(self, err):
         # sysctl can fail to set a value even if it returns an exit status 0
-        # (https://bugzilla.redhat.com/show_bug.cgi?id=1264080). That's why we
-        # also have to check stderr for errors. For now we will only fail on
-        # specific errors defined by the regex below.
-        errors_regex = r'^sysctl: setting key "[^"]+": (Invalid argument|Read-only file system)$'
-        return re.search(errors_regex, err, re.MULTILINE) is not None
+        # (https://bugzilla.redhat.com/show_bug.cgi?id=1264080). BusyBox sysctl
+        # (e.g. on Alpine Linux) also returns exit status 0 for `sysctl -p`
+        # even when keys are unknown or fail to be set. That's why we also have
+        # to check stderr for errors. For now we will only fail on specific
+        # errors defined by the regexes below.
+        errors_regexes = (
+            r'^sysctl: setting key "[^"]+": (Invalid argument|Read-only file system)$',
+            r"^sysctl: error: '[^']+' is an unknown key$",
+            r"^sysctl: error setting key '[^']+': (Invalid argument|Read-only file system|Permission denied|Operation not permitted)$",
+        )
+        return any(re.search(regex, err, re.MULTILINE) is not None for regex in errors_regexes)
 
     # ==============================================================
     #   SYSCTL COMMAND MANAGEMENT
