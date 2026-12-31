@@ -13,6 +13,18 @@ mldsa_key_basic_openssh: ssh-mldsa44-ed25519@openssh.com DATA_BASIC_OPENSSH root
 mldsa_key_cert: ssh-mldsa44-ed25519-cert-v01@openssh.com DATA_CERT root@testing
 mldsa_key_command: command="/bin/true" ssh-mldsa44-ed25519@openssh.com DATA_COMMAND root@testing
 
+# One key per type that OpenSSH 10.7 registers and this module did not yet
+# accept, for tasks/keytypes.yml. A list rather than a variable each: the
+# check is identical for every type and OpenSSH keeps adding them.
+additional_key_types:
+  - ssh-mldsa87-p384 DATA_MLDSA87 root@testing
+  - ssh-mldsa87-p384-cert DATA_MLDSA87_CERT root@testing
+  - sk-ecdsa-sha2-nistp384@openssh.com DATA_SK_P384 root@testing
+  - sk-ecdsa-sha2-nistp384-cert-v01@openssh.com DATA_SK_P384_CERT root@testing
+  - webauthn-sk-ecdsa-sha2-nistp256-cert-v01@openssh.com DATA_WA_P256_CERT root@testing
+  - webauthn-sk-ecdsa-sha2-nistp384@openssh.com DATA_WA_P384 root@testing
+  - webauthn-sk-ecdsa-sha2-nistp384-cert-v01@openssh.com DATA_WA_P384_CERT root@testing
+
 multiple_key_base: |
   ssh-rsa DATA_BASIC 1@testing
   ssh-dss DATA_TRAILING 2@testing foo bar baz
