@@ -1,0 +1,4 @@
+bugfixes:
+  - firewalld - merge and split port ranges in the permanent configuration, as firewalld does for the running one.
+    Previously a port inside an open range was reported as changed and saved twice, and disabling it left it open
+    (https://github.com/ansible-collections/ansible.posix/issues/269).

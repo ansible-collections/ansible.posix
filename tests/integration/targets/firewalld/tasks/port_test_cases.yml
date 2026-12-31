@@ -107,3 +107,26 @@
   ansible.builtin.assert:
     that:
       - result is not changed
+
+- name: Firewalld port range test permanent enabled for ports inside, overlapping and splitting a range
+  ansible.posix.firewalld:
+    port: "{{ item.port }}"
+    permanent: true
+    state: "{{ item.state }}"
+  register: result
+  failed_when: result is failed or result is changed != item.changed
+  loop:
+    - {port: 7000-7010/tcp, state: enabled, changed: true}
+    # already open
+    - {port: 7005/tcp, state: enabled, changed: false}
+    # merged into 7000-7020
+    - {port: 7008-7020/tcp, state: enabled, changed: true}
+    - {port: 7000-7020/tcp, state: enabled, changed: false}
+    # split into 7000-7004 and 7006-7020
+    - {port: 7005/tcp, state: disabled, changed: true}
+    - {port: 7005/tcp, state: disabled, changed: false}
+    - {port: 7000-7004/tcp, state: enabled, changed: false}
+    - {port: 7006-7020/tcp, state: enabled, changed: false}
+    # clean up
+    - {port: 7000-7004/tcp, state: disabled, changed: true}
+    - {port: 7006-7020/tcp, state: disabled, changed: true}
