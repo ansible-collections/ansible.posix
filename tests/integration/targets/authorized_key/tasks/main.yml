@@ -29,6 +29,9 @@
 - name: Test for ssh-mldsa44-ed25519 key handling
   ansible.builtin.import_tasks: mldsa.yml
 
+- name: Test the remaining OpenSSH 10.7 key types
+  ansible.builtin.import_tasks: keytypes.yml
+
 - name: Test for check mode
   ansible.builtin.import_tasks: check_mode.yml
 

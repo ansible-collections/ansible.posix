@@ -1,0 +1,11 @@
+---
+bugfixes:
+  - authorized_key - accept the remaining key types that OpenSSH registers,
+    which were rejected with ``invalid key specified`` because ``parsekey()``
+    validates the type against an allowlist. These are ``ssh-mldsa87-p384``
+    and ``ssh-mldsa87-p384-cert``, the nistp384 security key types
+    ``sk-ecdsa-sha2-nistp384@openssh.com`` and its certificate form, and the
+    three ``webauthn-sk-ecdsa-sha2-*`` names that had no entry while
+    ``webauthn-sk-ecdsa-sha2-nistp256@openssh.com`` did. With these the
+    allowlist covers every algorithm in OpenSSH 10.7's ``keyimpls`` table
+    (https://github.com/ansible-collections/ansible.posix/pull/829).

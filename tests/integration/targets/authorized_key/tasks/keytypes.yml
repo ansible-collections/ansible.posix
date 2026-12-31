@@ -1,0 +1,45 @@
+---
+# An add, a re-add and an assertion for every key type OpenSSH 10.7
+# registers that this module had not accepted. A loop rather than a block
+# each, because the check is identical for all of them and the list grows
+# with every OpenSSH release that adds an algorithm.
+
+- name: Add a key of each additional type
+  ansible.posix.authorized_key:
+    user: root
+    key: "{{ item }}"
+    state: present
+    path: "{{ output_dir | expanduser }}/authorized_keys"
+  register: additional_add
+  loop: "{{ additional_key_types }}"
+  loop_control:
+    label: "{{ item.split(' ') | first }}"
+
+- name: Assert that each key was added and parsed as given
+  ansible.builtin.assert:
+    that:
+      - item.changed == True
+      - item.key == item.item
+      - item.key_options == None
+  loop: "{{ additional_add.results }}"
+  loop_control:
+    label: "{{ item.item.split(' ') | first }}"
+
+- name: Re-add a key of each additional type
+  ansible.posix.authorized_key:
+    user: root
+    key: "{{ item }}"
+    state: present
+    path: "{{ output_dir | expanduser }}/authorized_keys"
+  register: additional_readd
+  loop: "{{ additional_key_types }}"
+  loop_control:
+    label: "{{ item.split(' ') | first }}"
+
+- name: Assert that nothing changed the second time
+  ansible.builtin.assert:
+    that:
+      - item.changed == False
+  loop: "{{ additional_readd.results }}"
+  loop_control:
+    label: "{{ item.item.split(' ') | first }}"
