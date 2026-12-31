@@ -1,0 +1,5 @@
+---
+bugfixes:
+  - sysctl - detect BusyBox sysctl stderr errors when reloading ``sysctl.conf``
+    returns exit code 0 on Alpine Linux
+    (https://github.com/ansible-collections/ansible.posix/issues/637).
