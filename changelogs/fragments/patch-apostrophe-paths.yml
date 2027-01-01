@@ -1,0 +1,2 @@
+bugfixes:
+  - patch - pass command arguments separately to support apostrophes in source, destination, and base directory paths (https://github.com/ansible-collections/ansible.posix/pull/831).

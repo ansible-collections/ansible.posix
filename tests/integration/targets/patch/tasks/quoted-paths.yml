@@ -1,0 +1,80 @@
+---
+- name: Create a directory containing an apostrophe and a space
+  ansible.builtin.file:
+    dest: "{{ output_dir }}/patch/Alex's files"
+    state: directory
+    mode: "0700"
+
+- name: Copy the original file
+  ansible.builtin.copy:
+    src: origin.txt
+    dest: "{{ output_dir }}/patch/Alex's files/original's copy.txt"
+    mode: "0600"
+
+- name: Copy the patch file to a path containing an apostrophe
+  ansible.builtin.copy:
+    src: result.patch
+    dest: "{{ output_dir }}/patch/Alex's files/update's patch.diff"
+    mode: "0600"
+
+- name: Check patch application with quoted paths
+  ansible.posix.patch:
+    src: "{{ output_dir }}/patch/Alex's files/update's patch.diff"
+    dest: "{{ output_dir }}/patch/Alex's files/original's copy.txt"
+    remote_src: true
+    backup: true
+  check_mode: true
+  register: quoted_check
+
+- name: Apply patch with quoted paths
+  ansible.posix.patch:
+    src: "{{ output_dir }}/patch/Alex's files/update's patch.diff"
+    dest: "{{ output_dir }}/patch/Alex's files/original's copy.txt"
+    remote_src: true
+    backup: true
+  register: quoted_apply
+
+- name: Reapply patch with quoted paths
+  ansible.posix.patch:
+    src: "{{ output_dir }}/patch/Alex's files/update's patch.diff"
+    dest: "{{ output_dir }}/patch/Alex's files/original's copy.txt"
+    remote_src: true
+    backup: true
+  register: quoted_repeat
+
+- name: Verify application and numbered backup
+  ansible.builtin.copy:
+    src: "{{ item.src }}"
+    dest: "{{ output_dir }}/patch/Alex's files/{{ item.dest }}"
+    mode: "0600"
+  loop:
+    - src: result.txt
+      dest: original's copy.txt
+    - src: origin.txt
+      dest: original's copy.txt.~1~
+  register: quoted_content
+  failed_when: quoted_content is changed
+
+- name: Reverse patch with quoted paths
+  ansible.posix.patch:
+    src: "{{ output_dir }}/patch/Alex's files/update's patch.diff"
+    dest: "{{ output_dir }}/patch/Alex's files/original's copy.txt"
+    remote_src: true
+    state: absent
+  register: quoted_reverse
+
+- name: Verify the original content is restored
+  ansible.builtin.copy:
+    src: origin.txt
+    dest: "{{ output_dir }}/patch/Alex's files/original's copy.txt"
+    mode: "0600"
+  register: quoted_original
+  failed_when: quoted_original is changed
+
+- name: Verify changed status for quoted paths
+  ansible.builtin.assert:
+    that:
+      - quoted_check is changed
+      - quoted_apply is changed
+      - quoted_repeat is not changed
+      - quoted_reverse is changed

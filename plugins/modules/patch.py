@@ -123,15 +123,15 @@ def add_dry_run_option(opts):
 
 def is_already_applied(patch_func, patch_file, basedir, dest_file=None, binary=False, ignore_whitespace=False, strip=0, state='present'):
     opts = ['--quiet', '--forward',
-            "--strip=%s" % strip, "--directory='%s'" % basedir,
-            "--input='%s'" % patch_file]
+            "--strip=%s" % strip, "--directory=%s" % basedir,
+            "--input=%s" % patch_file]
     add_dry_run_option(opts)
     if binary:
         opts.append('--binary')
     if ignore_whitespace:
         opts.append('--ignore-whitespace')
     if dest_file:
-        opts.append("'%s'" % dest_file)
+        opts.append(dest_file)
     if state == 'present':
         opts.append('--reverse')
 
@@ -141,8 +141,8 @@ def is_already_applied(patch_func, patch_file, basedir, dest_file=None, binary=F
 
 def apply_patch(patch_func, patch_file, basedir, dest_file=None, binary=False, ignore_whitespace=False, strip=0, dry_run=False, backup=False, state='present'):
     opts = ['--quiet', '--forward', '--batch', '--reject-file=-',
-            "--strip=%s" % strip, "--directory='%s'" % basedir,
-            "--input='%s'" % patch_file]
+            "--strip=%s" % strip, "--directory=%s" % basedir,
+            "--input=%s" % patch_file]
     if dry_run:
         add_dry_run_option(opts)
     if binary:
@@ -150,9 +150,9 @@ def apply_patch(patch_func, patch_file, basedir, dest_file=None, binary=False, i
     if ignore_whitespace:
         opts.append('--ignore-whitespace')
     if dest_file:
-        opts.append("'%s'" % dest_file)
+        opts.append(dest_file)
     if backup:
-        opts.append('--backup --version-control=numbered')
+        opts.extend(['--backup', '--version-control=numbered'])
     if state == 'absent':
         opts.append('--reverse')
 
@@ -201,7 +201,7 @@ def main():
         module.fail_json(msg="patch command not found")
 
     def patch_func(opts):
-        return module.run_command('%s %s' % (patch_bin, ' '.join(opts)))
+        return module.run_command([patch_bin] + opts)
 
     # patch need an absolute file name
     p.src = os.path.abspath(p.src)
