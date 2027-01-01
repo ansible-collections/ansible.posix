@@ -145,3 +145,6 @@
     mode: "0644"
   register: result
   failed_when: result is changed
+
+- name: Test paths containing apostrophes
+  ansible.builtin.include_tasks: quoted-paths.yml
