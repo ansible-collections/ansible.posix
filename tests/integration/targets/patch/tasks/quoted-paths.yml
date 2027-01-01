@@ -3,19 +3,19 @@
   ansible.builtin.file:
     dest: "{{ output_dir }}/patch/Alex's files"
     state: directory
-    mode: "0755"
+    mode: "0700"
 
 - name: Copy the original file
   ansible.builtin.copy:
     src: origin.txt
     dest: "{{ output_dir }}/patch/Alex's files/original's copy.txt"
-    mode: "0644"
+    mode: "0600"
 
 - name: Copy the patch file to a path containing an apostrophe
   ansible.builtin.copy:
     src: result.patch
     dest: "{{ output_dir }}/patch/Alex's files/update's patch.diff"
-    mode: "0644"
+    mode: "0600"
 
 - name: Check patch application with quoted paths
   ansible.posix.patch:
@@ -46,7 +46,7 @@
   ansible.builtin.copy:
     src: "{{ item.src }}"
     dest: "{{ output_dir }}/patch/Alex's files/{{ item.dest }}"
-    mode: "0644"
+    mode: "0600"
   loop:
     - src: result.txt
       dest: original's copy.txt
@@ -67,7 +67,7 @@
   ansible.builtin.copy:
     src: origin.txt
     dest: "{{ output_dir }}/patch/Alex's files/original's copy.txt"
-    mode: "0644"
+    mode: "0600"
   register: quoted_original
   failed_when: quoted_original is changed
 
